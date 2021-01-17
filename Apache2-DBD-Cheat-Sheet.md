@@ -88,7 +88,7 @@ CREATE TABLE apache_user_realm(
 ```
 
 ```sql
-INSERT INTO m00tj01x00 (created_at, created_by, updated_at, updated_by, deleted_at, deleted_by, version_no, id, user_id, realm_id) VALUES 
+INSERT INTO apache_user_realm (created_at, created_by, updated_at, updated_by, deleted_at, deleted_by, version_no, id, user_id, realm_id) VALUES 
 ('2021-01-01 00:00:00', '1000', NULL, NULL, NULL, NULL, '0', '100000', '1000', '1000'),
 ('2021-01-01 00:00:00', '1000', NULL, NULL, NULL, NULL, '0', '100001', '1001', '1000'),
 ('2021-01-01 00:00:00', '1000', NULL, NULL, NULL, NULL, '0', '100002', '1000', '1001'),
