@@ -130,6 +130,32 @@ WHERE
     IFNULL( g.expired_at, SYSDATE() + INTERVAL 1 DAY) > SYSDATE()
 ```
 
+```sql
+-- apache user password by username and realm name
+SELECT
+    u.password
+FROM
+    apache_user u
+LEFT JOIN apache_user_realm j ON u.id       = j.user_id
+LEFT JOIN apache_realm r      ON j.realm_id = r.id
+WHERE
+    u.username = 'system'        AND
+    r.name     = 'Academia Soft' AND
+    u.deleted_at IS NULL  AND
+    u.deleted_by IS NULL  AND 
+    j.deleted_at IS NULL  AND
+    j.deleted_by IS NULL  AND 
+    r.deleted_at IS NULL  AND
+    r.deleted_by IS NULL  AND
+    IFNULL(u.is_signed_in, 0) = 0 AND
+    IFNULL(u.is_activated, 0) = 1 AND
+    IFNULL(u.is_unlocked , 0) = 1 AND
+    IFNULL(r.is_activated, 0) = 1 AND
+    IFNULL(u.user_expired_at, SYSDATE() + INTERVAL 1 DAY) > SYSDATE() AND
+    IFNULL(u.pass_expired_at, SYSDATE() + INTERVAL 1 DAY) > SYSDATE() AND
+    IFNULL(r.expired_at, SYSDATE() + INTERVAL 1 DAY) > SYSDATE()
+```
+
 ```apache
 <VirtualHost *:80>
     ServerName doc.dev.shahed.biz
