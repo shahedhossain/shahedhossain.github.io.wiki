@@ -100,7 +100,7 @@ INSERT INTO apache_user_realm (created_at, created_by, updated_at, updated_by, d
 SELECT
     u.password
 FROM
-    m00te00x00 u
+    apache_user u
 WHERE
     u.username = 'system' AND 
     u.deleted_at IS NULL  AND
@@ -117,9 +117,9 @@ WHERE
 SELECT
     g.name
 FROM
-    m00te00x00 u
-LEFT JOIN m00tj00x00 j ON u.id       = j.user_id
-LEFT JOIN m00ts00x00 g ON j.group_id = g.id
+    apache_user u
+LEFT JOIN apache_user_group j ON u.id       = j.user_id
+LEFT JOIN apache_group      g ON j.group_id = g.id
 WHERE
     u.username = 'system' AND
     j.deleted_at IS NULL  AND
@@ -164,10 +164,10 @@ WHERE
         Options Indexes MultiViews FollowSymLinks
 
         AuthDBDUserPWQuery \
-            "SELECT u.password FROM m00te00x00 u WHERE u.username = %s AND u.deleted_at IS NULL and u.deleted_by IS NULL AND IFNULL(u.is_signed_in, 0) = 0 AND IFNULL(u.is_activated, 0) = 1 AND IFNULL(u.is_unlocked, 0) = 1 AND IFNULL(u.user_expired_at, SYSDATE() + INTERVAL 1 DAY) > SYSDATE() AND IFNULL(u.pass_expired_at, SYSDATE() + INTERVAL 1 DAY) > SYSDATE()"
+            "SELECT u.password FROM apache_user u WHERE u.username = %s AND u.deleted_at IS NULL and u.deleted_by IS NULL AND IFNULL(u.is_signed_in, 0) = 0 AND IFNULL(u.is_activated, 0) = 1 AND IFNULL(u.is_unlocked, 0) = 1 AND IFNULL(u.user_expired_at, SYSDATE() + INTERVAL 1 DAY) > SYSDATE() AND IFNULL(u.pass_expired_at, SYSDATE() + INTERVAL 1 DAY) > SYSDATE()"
 
         AuthzDBDQuery \
-            "SELECT g.name FROM m00te00x00 u LEFT JOIN m00tj00x00 j ON u.id = j.user_id LEFT JOIN m00ts00x00 g ON j.group_id = g.id WHERE u.username = %s AND j.deleted_at IS NULL and j.deleted_by IS NULL AND g.deleted_at IS NULL and g.deleted_by IS NULL AND IFNULL(g.is_activated, 0) = 1 AND IFNULL(g.expired_at, SYSDATE() + INTERVAL 1 DAY) > SYSDATE()"
+            "SELECT g.name FROM apache_user u LEFT JOIN apache_user_group j ON u.id = j.user_id LEFT JOIN apache_group g ON j.group_id = g.id WHERE u.username = %s AND j.deleted_at IS NULL and j.deleted_by IS NULL AND g.deleted_at IS NULL and g.deleted_by IS NULL AND IFNULL(g.is_activated, 0) = 1 AND IFNULL(g.expired_at, SYSDATE() + INTERVAL 1 DAY) > SYSDATE()"
 
     </Directory>
 
