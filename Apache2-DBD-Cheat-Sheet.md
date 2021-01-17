@@ -55,6 +55,39 @@ CREATE TABLE apache_user_group(
 ```
 
 ```sql
+-- Apache User Realm
+CREATE TABLE apache_realm(
+    created_at DATETIME,
+    created_by VARCHAR(4),
+    updated_at DATETIME,
+    updated_by VARCHAR(4),
+    deleted_at DATETIME,
+    deleted_by VARCHAR(4),
+    version_no INT NOT NULL,
+    id VARCHAR(4) NOT NULL,
+    name VARCHAR(64) NOT NULL,
+    is_activated INT(1) NOT NULL,
+    expired_at DATETIME
+) ENGINE = InnoDB COMMENT = 'Apache Realm';
+```
+
+```sql
+-- Apache User Realm Relation
+CREATE TABLE apache_user_realm(
+    created_at DATETIME,
+    created_by VARCHAR(4),
+    updated_at DATETIME,
+    updated_by VARCHAR(4),
+    deleted_at DATETIME,
+    deleted_by VARCHAR(4),
+    version_no INT NOT NULL,
+    id VARCHAR(6) NOT NULL,
+    user_id VARCHAR(4) NOT NULL,
+    realm_id VARCHAR(4) NOT NULL
+) ENGINE = InnoDB COMMENT = 'Apache User Realm';
+```
+
+```sql
 -- apache user password by username
 SELECT
     u.password
