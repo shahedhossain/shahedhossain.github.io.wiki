@@ -1,0 +1,236 @@
+== Login to PSQL==
+<source lang="bash">
+# root@cdn.chorke.org:~ #
+su - postgres
+# Last login: Tue Jan 01 12:00:00 MYT 2013 on pts/0
+# -bash-4.2$
+psql
+# psql (9.6.8)
+# Type "help" for help.
+# 
+# postgres=#
+</source>
+
+== Login Error ==
+<source lang="bash">
+# root@cdn.chorke.org:~ #
+su - postgres psql
+# Last login: Tue Jan 01 12:00:00 MYT 2013 on pts/0
+# /bin/createuser: /bin/createuser: cannot execute binary file
+</source>
+
+== Creating User ==
+<source lang="bash">
+# root@cdn.chorke.org:~ #
+su - postgres
+# Last login: Tue Jan 01 12:00:00 MYT 2013 on pts/0
+# -bash-4.2$
+createuser root
+# createuser: creation of new role failed: ERROR:  role "root" already exists
+</source>
+
+== Creating DB ==
+Until creating '''root database''' it's always show error <code>could not change directory to "/root": Permission denied</code>. To overcome this error we should need to create a '''root database'''. only for avoid error while login using '''root user'''.
+<source lang="bash">
+# root@cdn.chorke.org:~ #
+su - postgres
+# Last login: Tue Jan 01 12:00:00 MYT 2013 on pts/0
+# -bash-4.2$
+createdb root
+</source>
+
+Similarly you can create a '''database''' as same as your frequently used '''OS User'''. In this case no need password to login. It will authenticated from OS. That's means you can login to your PostgreSQL user using '''OS Authentication'''.
+
+== Grant Privileges ==
+<source lang="bash">
+# postgres=#
+grant all privileges on database root to root;
+# GRANT
+
+# postgres=#
+grant all privileges on database postgres to root;
+# GRANT
+</source>
+
+== Logout PSQL ==
+<source lang="bash">
+# postgres=#
+\q
+# -bash-4.2$
+</source>
+
+==JSON Query==
+<source lang="json">
+{
+    "type": "Reseller",
+    "commission": {
+        "type": "Percentage",
+        "value": "25"
+    }
+}
+</source>
+
+<source lang="sql">
+UPDATE seller
+SET seller_properties = jsonb_set(seller_properties, '{type}', '"Retailer"')
+WHERE id = 1000;
+--
+UPDATE seller
+SET seller_properties = jsonb_set(seller_properties, '{commission, type}', '"Bonus"')
+WHERE id = 1000 AND seller_properties ->> 'type' = 'Reseller';
+</source>
+
+==Sequence==
+<source lang="sql>
+CREATE SEQUENCE IF NOT EXISTS public.policy_1000
+    INCREMENT 1
+    START     46656   -- 1,000
+    MINVALUE  46656   -- 1,000
+    MAXVALUE  1679615 -- Z,ZZZ
+    CACHE     10;
+
+ALTER SEQUENCE public.policy_1000 OWNER TO chorke_init_pro;
+COMMENT ON SEQUENCE public.policy_1000 IS 'Academia Policy Sequence';
+
+SELECT NEXTVAL('policy_1000')::int AS policy_id;
+</source>
+
+==Execute DDL==
+===Create Sequence===
+<source lang="sql>
+CREATE OR REPLACE FUNCTION fn_get_policy_no(IN agent_no character varying)
+    RETURNS  integer
+    LANGUAGE 'plpgsql'
+AS $BODY$
+DECLARE
+    policy_no       integer;
+    sequence_name   character varying := 'policy_' || agent_no;
+    create_sequence character varying := 'CREATE SEQUENCE IF NOT EXISTS ' || sequence_name;
+BEGIN
+    create_sequence := create_sequence || ' '
+    'INCREMENT 1       '
+    'START     46656   ' -- 1,000
+    'MINVALUE  46656   ' -- 1,000
+    'MAXVALUE  1679615 ' -- Z,ZZZ
+    'CACHE     10      ';
+    
+    EXECUTE create_sequence;
+    SELECT INTO policy_no NEXTVAL(sequence_name)::int;
+    RETURN policy_no;
+END;
+$BODY$;
+
+SELECT fn_get_policy_no('0001');
+</source>
+
+===Create Sequence with Comment===
+<source lang="sql>
+CREATE OR REPLACE FUNCTION fn_get_policy_no(IN agent_no character varying, IN agent_desc character varying)
+    RETURNS  integer
+    LANGUAGE 'plpgsql'
+AS $BODY$
+DECLARE
+    policy_no        integer;
+    sequence_name    character varying := 'policy_' || agent_no;
+    create_sequence  character varying := 'CREATE SEQUENCE IF NOT EXISTS ' || sequence_name;
+    comment_sequence character varying := 'COMMENT ON SEQUENCE ' || sequence_name ||' IS ''' || agent_desc || '''';
+BEGIN
+    create_sequence := create_sequence || ' '
+    'INCREMENT 1       '
+    'START     46656   ' -- 1,000
+    'MINVALUE  46656   ' -- 1,000
+    'MAXVALUE  1679615 ' -- Z,ZZZ
+    'CACHE     10      ';
+    
+    EXECUTE create_sequence;
+	EXECUTE comment_sequence;
+    SELECT INTO policy_no NEXTVAL(sequence_name)::int;
+    RETURN policy_no;
+END;
+$BODY$;
+
+SELECT fn_get_policy_no('0001', 'Fareast Islami Life Insurance');
+</source>
+
+==Date & Time==
+<source lang="sql">
+SELECT EXTRACT(CENTURY FROM TIMESTAMP '2013-10-10 10:10:10');
+SELECT DATE_TRUNC('year', TIMESTAMP '2013-10-10 10:10:10');
+SELECT DATE_TRUNC('hour', TIMESTAMP '2013-10-10 10:10:10');
+SELECT AGE(TIMESTAMP '2023-10-10', TIMESTAMP '1983-10-10');
+SELECT EXTRACT(DAY FROM TIMESTAMP '2013-10-10 10:10:10');
+SELECT DATE_PART('day', TIMESTAMP '2013-10-10 10:10:10');
+SELECT DATE_PART('hour', INTERVAL '4 hours 3 minutes');
+
+SELECT JUSTIFY_INTERVAL(INTERVAL '1 mon -1 hour');
+SELECT JUSTIFY_HOURS(INTERVAL '27 hours');
+SELECT JUSTIFY_DAYS(INTERVAL '35 days');
+SELECT AGE(TIMESTAMP '1983-10-10');
+
+SELECT CURRENT_TIMESTAMP(2)
+SELECT CURRENT_TIMESTAMP;
+SELECT LOCALTIMESTAMP;
+SELECT CURRENT_TIME;
+SELECT CURRENT_DATE;
+</source>
+
+== Knowledge ==
+<source lang="sql">
+-- psql
+CREATE DATABASE chorke_init_pro;
+CREATE USER chorke_init_pro WITH ENCRYPTED PASSWORD 'pa55w0rd';
+GRANT ALL PRIVILEGES ON DATABASE chorke_init_pro TO chorke_init_pro;
+-- \q
+</source>
+
+<source lang="sql">
+-- revoke public connect from specific database after creation
+REVOKE CONNECT ON DATABASE academia_ebis_dev FROM PUBLIC;
+-- revoke public connect for all future databases
+REVOKE CONNECT ON DATABASE template1 FROM PUBLIC;
+</source>
+
+==References ==
+{|
+| valign="top" |
+* [https://dba.stackexchange.com/questions/17790/ PostgreSQL users can access all databases without any grants]
+* [https://medium.com/coding-blocks/creating-user-database-and-adding-access-on-postgresql-8bfcd2f4a91e Creating user, database and adding access on PostgreSQL]
+* [https://medium.com/@RobertKhou/asp-net-core-mvc-identity-using-postgresql-database-bc52255f67c4 ASP.NET Core MVC Identity using PostgreSQL]
+* [https://www.postgresql.org/docs/current/catalog-pg-class.html#:~:text=relkind%20char System Catalogs <code>pg_class::relkind</code>]
+* [https://popsql.com/learn-sql/postgresql/how-to-query-a-json-column-in-postgresql Query a JSON Column in PostgreSQL]
+* [https://ivanderevianko.com/2015/04/vnext-use-postgresql-fluent-nhibernate-from-asp-net-5-dnx-on-ubuntu Fluent NHibernate with PostgreSQL]
+* [https://stackoverflow.com/questions/13752885/ Create sequence if not exists]
+* [https://www.postgresql.org/docs/11/static/sql-createprocedure.html SQL Create Procedure]
+* [https://www.postgresql.org/docs/9.3/static/plpgsql-trigger.html PL/PgSQL Trigger 9.3]
+* [https://www.postgresql.org/docs/10/static/plpgsql-trigger.html PL/PgSQL Trigger 10]
+
+| valign="top" |
+* [https://stackoverflow.com/questions/24573027/ Custom Thread-safe Sequence by Hibernate]
+* [https://stackoverflow.com/questions/8833679/ <code>PL/pgSQL</code> Create dynamic table from string]
+* [https://www.postgresql.org/docs/current/functions-datetime.html Date/Time Functions and Operators]
+* [https://www.postgresql.org/docs/current/datatype-oid.html Object Identifier(OIDs) Types]
+* [https://www.postgresql.org/docs/current/datetime-appendix.html Date/Time Support]
+* [https://www.postgresql.org/docs/current/sql-keywords-appendix.html SQL Key Words]
+* [https://www.postgresql.org/docs/current/datatype-pg-lsn.html <code>pg_lsn</code> Type]
+* [https://www.postgresql.org/docs/current/datatype-pseudo.html Pseudo-Types]
+* [https://www.postgresql.org/docs/current/domains.html Domain Types]
+* [https://www.postgresql.org/docs/current/datatype.html Data Types]
+
+| valign="top" |
+* [https://www.postgresql.org/docs/current/plpgsql.html <code>PL/pgSQL</code> SQL Procedural Language]
+* [https://www.postgresql.org/docs/current/sql-syntax-lexical.html#SQL-SYNTAX-CONSTANTS <code>PL/pgSQL</code> Syntax Constants]
+
+|}
+----
+{|
+| valign="top" |
+* [https://www.baeldung.com/spring-data-jpa-stored-procedures Calling Stored Procedures from Spring Data JPA]
+* [https://stackoverflow.com/questions/19419208/ Concatenate a string variable in PostgreSQL]
+* [https://stackoverflow.com/questions/12316953/ Insert text with single quotes in PostgreSQL]
+* [https://github.com/eugenp/tutorials/blob/master/persistence-modules/spring-data-jpa-repo/src/main/java/com/baeldung/storedprocedure/repository/CarRepository.java Example of Stored Procedure]
+* [https://stackoverflow.com/questions/13752885/ Create Sequence if not exists]
+* [https://dba.stackexchange.com/questions/143845/ Multi-Line <code>PL/pgSQL</code> String]
+
+| valign="top" |
+
+|}
