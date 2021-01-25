@@ -143,7 +143,7 @@ BEGIN
     'CACHE     10      ';
     
     EXECUTE create_sequence;
-	EXECUTE comment_sequence;
+    EXECUTE comment_sequence;
     SELECT INTO policy_no NEXTVAL(sequence_name)::int;
     RETURN policy_no;
 END;
